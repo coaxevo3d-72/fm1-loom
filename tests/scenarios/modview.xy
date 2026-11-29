@@ -120,7 +120,7 @@ wait 6000
 expect envdot -1
 # Setup's MOD VIEW row (the FM-1's setting, as the theme): off, and the Filter page's curve stays at the knob
 tap GLO
-turn SELECT 8
+turn SELECT 10
 expect page Setup
 tap SEL
 listen
