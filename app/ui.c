@@ -2139,16 +2139,6 @@ static void page_button(int b)
     for (uint32_t i = 0; i < NPAGE_BTN; i++)
         if (PAGE_BTN[i].btn == b) {
             const int on_glo = page_group(ui.page) == G_GLO;
-            if (b == B_GLO && on_glo && (ui.page == P_MIX || ui.page == P_MIX1 || ui.page == P_MIX2)) {
-                ui.page = ui.page == P_MIX ? P_MIX1 : ui.page == P_MIX1 ? P_MIX2 : P_MIX;
-                ui.glo_pg = ui.page;
-                ui.touched = -1;
-                ui.held = 0;
-                ui.trickpg = 0;
-                ui.lockpg = 0;
-                ui.chordmode = 0;
-                return;
-            }
             ui.page = (uint8_t)(b == B_HOME && ui.page == P_ARRANGE ? P_SONG : grp_page((int)i, 0));
             if (b == B_GLO && !on_glo && page_group(ui.glo_pg) == G_GLO && grp_index(ui.glo_pg) >= 0)
                 ui.page = ui.glo_pg;                 /* GLO: the page last visited (on a GLO page: Mix) */
