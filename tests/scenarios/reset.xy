@@ -6,7 +6,7 @@ wait 300
 listen
 # the master filter: the melodic group's to a low-pass, then HOME + KNOB 2: off
 tap GLO
-turn SELECT 5
+turn SELECT 7
 expect page Master_filter
 spin K2 -20
 expect mst.melf 44
