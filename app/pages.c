@@ -2303,7 +2303,7 @@ static void page_knobs(knob_t *k)
         static const uint8_t MT[2][4] = {{0, 1, 2, 3}, {4, 5, AUX_FX1, AUX_FX2}};
         const int pg = p == P_MIX2;
         for (int i = 0; i < 4; i++) {
-            const int t = MT[pg][i];
+            const int t = pg ? (i < 2 ? i + 4 : AUX_FX1 + i - 2) : i;
             ktp(&k[i], t, is_fx(t) ? TP_CMIX : TP_LEVEL);
         }
         break;
@@ -7189,14 +7189,13 @@ static void draw_mix(void)
 }
 static void draw_mix_pair(void)
 {
-    static const uint8_t MT[2][4] = {{0, 1, 2, 3}, {4, 5, AUX_FX1, AUX_FX2}};
-    static const char *const NM[2][4] = {{"T1", "T2", "T3", "T4"}, {"T5", "T6", "FX I", "FX II"}};
     const int pg = ui.page == P_MIX2;
     uint32_t h = hash_u(2166136261u, (uint32_t)ui.page);
     int v[4];
     for (int i = 0; i < 4; i++) {
-        v[i] = lev_now(MT[pg][i]);
-        h = hash_u(h, (uint32_t)v[i] | (uint32_t)MT[pg][i] << 8);
+        const int t = pg ? (i < 2 ? i + 4 : AUX_FX1 + i - 2) : i;
+        v[i] = lev_now(t);
+        h = hash_u(h, (uint32_t)v[i]);
     }
     if (!begin_main(h))
         return;
@@ -7213,7 +7212,7 @@ static void draw_mix_pair(void)
             cv_round(x + 9, y0 - fy, 12, fy, 3, ink);
         cv_round(x + 6, y0 - fy - 3, 18, 6, 2, K_SEL);
         cv_rect(x + 8, y0 - fy - 1, 14, 2, K_BG);
-        text_c(x + 15, 94, &FONT_XS, NM[pg][i], K_TEXT);
+        text_c(x + 15, 94, &FONT_XS, TRACK_NAME[t], K_TEXT);
         {
             char val[12];
             num_s((uint32_t)v[i], val);
