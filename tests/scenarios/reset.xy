@@ -85,7 +85,7 @@ expect tempo 123
 # the centre catch: the drums' filter from 65 down a detent at a time: 64, held for two, then on
 tap GLO
 tap GLO
-turn SELECT 5
+turn SELECT 7
 expect page Master_filter
 mst dfilt 65
 spin K1 -1
