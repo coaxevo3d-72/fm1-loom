@@ -1615,7 +1615,6 @@ static int knob_target(int k, int *tgt)
         return mod_page_param(MODT_MST, pg, k);
     }
     if (pg == P_MIX1 || pg == P_MIX2) {
-        static const uint8_t MT[2][4] = {{0, 1, 2, 3}, {4, 5, AUX_FX1, AUX_FX2}};
         trk = MT[pg == P_MIX2][k];
         *tgt = trk;
         return is_fx(trk) ? TP_CMIX : TP_LEVEL;
@@ -7200,7 +7199,7 @@ static void draw_mix_pair(void)
     if (!begin_main(h))
         return;
     for (int i = 0; i < 4; i++) {
-        const int t = MT[pg][i];
+        const int t = pg ? (i < 2 ? i + 4 : AUX_FX1 + i - 2) : i;
         const int32_t x = 14 + i * 56, y0 = MIX_TOP + MIX_H;
         const int32_t fy = v[i] ? mix_y(lin_db(tp_level_gain(v[i]))) : 0;
         const uint16_t ink = trk_ink(t);
