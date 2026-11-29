@@ -381,7 +381,7 @@ wait 20
 expect ccouts 1
 expect ccst 184
 expect ccd1 16
-turn SELECT 3
+turn SELECT 1
 expect page FX_II
 ccreset
 turn K1 1
