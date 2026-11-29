@@ -65,7 +65,7 @@ expect mst.mfilt 0
 expect mst.fres 127
 # the help card: GLO held on the page
 tap GLO
-turn SELECT 5
+turn SELECT 7
 expect page Master_filter
 listen
 press GLO
