@@ -22,7 +22,7 @@ expect mlive.dfilt <53
 expect mlive.dfilt >47
 # Master filter (GLO, SELECT 5 from Mix): KNOB 1 the drums' filter as it plays, its own (64, off) a tick
 tap GLO
-turn SELECT 5
+turn SELECT 7
 expect page Master_filter
 expect knobnum1 <53
 expect knobtick1 65
