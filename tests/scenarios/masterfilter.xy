@@ -11,7 +11,7 @@ expect mst.fres 0
 listen
 tap GLO
 expect page Mix
-turn SELECT 5
+turn SELECT 7
 wait 400
 expect page Master_filter
 said Master filter
