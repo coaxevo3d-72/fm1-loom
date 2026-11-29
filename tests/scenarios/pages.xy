@@ -225,7 +225,11 @@ expect trk 1
 tap GLO
 tap GLO
 expect page Mix
-turn SELECT 3
+turn SELECT 1
+expect page Mixer 1-4
+turn SELECT 1
+expect page Mixer 5-6 + FX
+turn SELECT 1
 expect page FX_I
 wait 40
 shot fx1.png
