@@ -2139,6 +2139,16 @@ static void page_button(int b)
     for (uint32_t i = 0; i < NPAGE_BTN; i++)
         if (PAGE_BTN[i].btn == b) {
             const int on_glo = page_group(ui.page) == G_GLO;
+            if (b == B_GLO && on_glo && (ui.page == P_MIX || ui.page == P_MIX1 || ui.page == P_MIX2)) {
+                ui.page = ui.page == P_MIX ? P_MIX1 : ui.page == P_MIX1 ? P_MIX2 : P_MIX;
+                ui.glo_pg = ui.page;
+                ui.touched = -1;
+                ui.held = 0;
+                ui.trickpg = 0;
+                ui.lockpg = 0;
+                ui.chordmode = 0;
+                return;
+            }
             ui.page = (uint8_t)(b == B_HOME && ui.page == P_ARRANGE ? P_SONG : grp_page((int)i, 0));
             if (b == B_GLO && !on_glo && page_group(ui.glo_pg) == G_GLO && grp_index(ui.glo_pg) >= 0)
                 ui.page = ui.glo_pg;                 /* GLO: the page last visited (on a GLO page: Mix) */
@@ -3041,6 +3051,13 @@ static void knob_do(int k, int32_t e)
     }
     if (ui.page == P_MOD) {
         mod_knob(k, e);
+        return;
+    }
+    if (ui.page == P_MIX1 || ui.page == P_MIX2) {
+        static const uint8_t MT[2][4] = {{0, 1, 2, 3}, {4, 5, AUX_FX1, AUX_FX2}};
+        const int t = MT[ui.page == P_MIX2][k];
+        const int par = is_fx(t) ? TP_CMIX : TP_LEVEL;
+        set_tp(t, par, tp_turn(t, par, k, e));
         return;
     }
     if (slot_pg(ui.page) >= 0 || (ui.page == P_ENGINE && is_fx(trk))) {   /* a slot's knobs: its three, its mix */
