@@ -1614,6 +1614,12 @@ static int knob_target(int k, int *tgt)
         *tgt = MODT_MST;
         return mod_page_param(MODT_MST, pg, k);
     }
+    if (pg == P_MIX1 || pg == P_MIX2) {
+        static const uint8_t MT[2][4] = {{0, 1, 2, 3}, {4, 5, AUX_FX1, AUX_FX2}};
+        trk = MT[pg == P_MIX2][k];
+        *tgt = trk;
+        return is_fx(trk) ? TP_CMIX : TP_LEVEL;
+    }
     if (pg == P_FX1 || pg == P_FX2)
         trk = pg == P_FX1 ? AUX_FX1 : AUX_FX2;
     *tgt = trk;
