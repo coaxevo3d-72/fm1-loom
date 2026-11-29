@@ -1615,7 +1615,7 @@ static int knob_target(int k, int *tgt)
         return mod_page_param(MODT_MST, pg, k);
     }
     if (pg == P_MIX1 || pg == P_MIX2) {
-        trk = MT[pg == P_MIX2][k];
+        trk = pg == P_MIX2 ? (k < 2 ? k + 4 : AUX_FX1 + k - 2) : k;
         *tgt = trk;
         return is_fx(trk) ? TP_CMIX : TP_LEVEL;
     }
@@ -2299,7 +2299,6 @@ static void page_knobs(knob_t *k)
         break;
     }
     case P_MIX1: case P_MIX2: {
-        static const uint8_t MT[2][4] = {{0, 1, 2, 3}, {4, 5, AUX_FX1, AUX_FX2}};
         const int pg = p == P_MIX2;
         for (int i = 0; i < 4; i++) {
             const int t = pg ? (i < 2 ? i + 4 : AUX_FX1 + i - 2) : i;
