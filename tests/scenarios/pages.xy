@@ -131,7 +131,7 @@ tap GLO
 expect page Mix
 wait 40
 shot mix.png
-turn SELECT 3
+turn SELECT 5
 expect page Master_EQ
 wait 40
 shot master.png
@@ -225,7 +225,7 @@ expect trk 1
 tap GLO
 tap GLO
 expect page Mix
-turn SELECT 1
+turn SELECT 3
 expect page FX_I
 wait 40
 shot fx1.png
