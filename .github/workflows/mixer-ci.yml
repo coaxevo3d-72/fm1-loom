@@ -1,0 +1,38 @@
+name: Mixer branch build and tests
+
+on:
+  push:
+    branches:
+      - feature/mixer-pages-glo-cycle
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  host-build-and-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install host test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfribidi-dev libharfbuzz-dev libfreetype6-dev
+          python3 -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --upgrade pip
+          python -m pip install Pillow
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build simulator and run full host test suite
+        run: |
+          . .venv/bin/activate
+          ./build.sh --host
+          sh tests/run_tests.sh

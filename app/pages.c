@@ -112,13 +112,13 @@ static uint16_t col_mix(uint16_t a, uint16_t b, uint32_t s)   /* a moved s/16 of
  * Engine and Play; the conductor Engine, Play (routing), Sub (Follow) */
 enum { P_ARRANGE, P_SONG, P_STEPS, P_BAR, P_ENGINE, P_PLAY, P_PLAY2, P_SUB, P_OSC2, P_KMOD, P_ENV, P_FILTER, P_ENV2, P_KITF, P_MENV1, P_MENV2, P_CHARACTER, P_INSERT, P_SENDS,
        P_FX1, P_FX2, P_THROWS, P_LFO, P_LFO2, P_PLAYERS, P_PLAYERS2, P_PLAYERS3, P_WEAVE, P_MIX, P_MASTER, P_MASTER2, P_MFILT, P_MASTER3, P_GLFO, P_SETUP,
-       P_STATUS, P_MOD, NPAGES };   /* (P_MOD: the MOD track's one page, SEQ's when it is picked) */
+       P_STATUS, P_MOD, P_MIX1, P_MIX2, NPAGES };   /* mixer pages: UI-only, no project data */
 static const char *const PAGE_NAME[NPAGES] = {"Arrange", "Song", "Steps", "Bar", "Engine", "Play", "Play 2", "Sub", "Osc 2", "Mod",
                                               "Envelope",
                                               "Filter", "Filter env", "Kit filter", "Mod env 1", "Mod env 2", "Insert 1", "Insert 2", "Sends", "FX I",
                                               "FX II", "Throws", "LFO", "LFO 2", "Players", "Players 2", "Hold", "Weave", "Mix",
                                               "Master EQ", "Master FX", "Master filter", "Master out", "LFO", "Setup",
-                                              "Debug", "Lanes"};
+                                              "Debug", "Lanes", "Mixer 1-4", "Mixer 5-6 + FX"};
 static char *s_cat(char *b, const char *s);
 static char *num_s(uint32_t v, char *b);
 static const char *const GLFO_SHAPE[NGS + 1] = {"off", "sine", "triangle", "saw up", "saw down", "square", "random"};
@@ -165,6 +165,8 @@ static const struct { uint8_t btn, first, n; } PAGE_BTN[] = {
 #define G_GLO 7                                      /* (PAGE_BTN's GLO) */
 static int page_group(int p)
 {
+    if (p == P_MIX1 || p == P_MIX2)
+        return G_GLO;
     if (p == P_FX1 || p == P_FX2)                    /* (FX I and FX II: GLO's, after Mix) */
         return G_GLO;
     for (uint32_t i = 0; i < NPAGE_BTN; i++)
@@ -813,7 +815,7 @@ static int group_n(int g)
         return is_midi(trk) ? 1 : 4;                 /* (grp_page: Insert 1, Insert 2, Sends, Throws; a MIDI track the
                                                       * throws alone) */
     if (b == B_GLO)
-        return DEBUG_BUILD ? 10 : 9;                 /* Debug last, in a debug build only */
+        return DEBUG_BUILD ? 12 : 11;                /* Mix, two mixer pages, then the original GLO pages */
     return PAGE_BTN[g].n;
 }
 /* a button's i-th page now (ARP's depend on the player: the arp has Hold before Weave; the conductor and the
@@ -858,9 +860,9 @@ static int grp_page(int g, int i)
         return is_midi(sel_trk()) ? P_THROWS : FXP[i & 3];
     }
     if (PAGE_BTN[g].btn == B_GLO) {                  /* Mix, the two effects, the master's, the LFO, Setup, Debug */
-        static const uint8_t GLP[10] = {P_MIX, P_FX1, P_FX2, P_MASTER, P_MASTER2, P_MFILT, P_MASTER3, P_GLFO, P_SETUP,
-                                        P_STATUS};
-        return GLP[i >= 0 && i < 10 ? i : 0];
+        static const uint8_t GLP[12] = {P_MIX, P_MIX1, P_MIX2, P_FX1, P_FX2, P_MASTER, P_MASTER2, P_MFILT,
+                                        P_MASTER3, P_GLFO, P_SETUP, P_STATUS};
+        return GLP[i >= 0 && i < 12 ? i : 0];
     }
     if (PAGE_BTN[g].btn == B_ARP) {
         static const uint8_t ARPP[4] = {P_PLAYERS, P_PLAYERS2, P_PLAYERS3, P_WEAVE};
@@ -1612,6 +1614,11 @@ static int knob_target(int k, int *tgt)
         *tgt = MODT_MST;
         return mod_page_param(MODT_MST, pg, k);
     }
+    if (pg == P_MIX1 || pg == P_MIX2) {
+        trk = pg == P_MIX2 ? (k < 2 ? k + 4 : AUX_FX1 + k - 2) : k;
+        *tgt = trk;
+        return is_fx(trk) ? TP_CMIX : TP_LEVEL;
+    }
     if (pg == P_FX1 || pg == P_FX2)
         trk = pg == P_FX1 ? AUX_FX1 : AUX_FX2;
     *tgt = trk;
@@ -2289,6 +2296,14 @@ static void page_knobs(knob_t *k)
     case P_THROWS: {
         static const char *const LATCH[2] = {"off", "on"};
         kname(&k[0], "LATCH", LATCH, proj.trk[AUX_PUNCH].par[TP_E1] & 1u, 2);
+        break;
+    }
+    case P_MIX1: case P_MIX2: {
+        const int pg = p == P_MIX2;
+        for (int i = 0; i < 4; i++) {
+            const int t = pg ? (i < 2 ? i + 4 : AUX_FX1 + i - 2) : i;
+            ktp(&k[i], t, is_fx(t) ? TP_CMIX : TP_LEVEL);
+        }
         break;
     }
     case P_MIX:
@@ -7170,6 +7185,40 @@ static void draw_mix(void)
         text_r(236, 104, &FONT_XS, ui.solo_lat ? "SOLO" : "solo", ui.solo_lat ? K_SEL : K_TEXT);
     main_blit();
 }
+static void draw_mix_pair(void)
+{
+    const int pg = ui.page == P_MIX2;
+    uint32_t h = hash_u(2166136261u, (uint32_t)ui.page);
+    int v[4];
+    for (int i = 0; i < 4; i++) {
+        const int t = pg ? (i < 2 ? i + 4 : AUX_FX1 + i - 2) : i;
+        v[i] = lev_now(t);
+        h = hash_u(h, (uint32_t)v[i]);
+    }
+    if (!begin_main(h))
+        return;
+    for (int i = 0; i < 4; i++) {
+        const int t = pg ? (i < 2 ? i + 4 : AUX_FX1 + i - 2) : i;
+        const int32_t x = 14 + i * 56, y0 = MIX_TOP + MIX_H;
+        const int32_t fy = v[i] ? mix_y(lin_db(tp_level_gain(v[i]))) : 0;
+        const uint16_t ink = trk_ink(t);
+        cv_round(x, MIX_TOP, 30, MIX_H, 4, K_PANEL);
+        cv_rect(x + 2, y0 - mix_y(0.0f), 26, 1, K_PANEL2);
+        cv_rect(x + 2, y0 - mix_y(-12.0f), 26, 1, K_PANEL2);
+        cv_rect(x + 2, y0 - mix_y(-24.0f), 26, 1, K_PANEL2);
+        if (fy > 0)
+            cv_round(x + 9, y0 - fy, 12, fy, 3, ink);
+        cv_round(x + 6, y0 - fy - 3, 18, 6, 2, K_SEL);
+        cv_rect(x + 8, y0 - fy - 1, 14, 2, K_BG);
+        text_c(x + 15, 94, &FONT_XS, TRACK_NAME[t], K_TEXT);
+        {
+            char val[12];
+            num_s((uint32_t)v[i], val);
+            text_c(x + 15, 106, &FONT_XS, val, K_DIM);
+        }
+    }
+    main_blit();
+}
 static void draw_master(void)
 {
     int pg = ui.page == P_MASTER ? 0 : 2;
@@ -7806,6 +7855,7 @@ static void draw_main(int trk)
             draw_players();
         break;
     case P_MIX: draw_mix(); break;
+    case P_MIX1: case P_MIX2: draw_mix_pair(); break;
     case P_THROWS: draw_punch(); break;
     case P_WEAVE: draw_weave(); break;
     case P_MOD: draw_mod(); break;

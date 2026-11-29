@@ -3043,6 +3043,13 @@ static void knob_do(int k, int32_t e)
         mod_knob(k, e);
         return;
     }
+    if (ui.page == P_MIX1 || ui.page == P_MIX2) {
+        static const uint8_t MT[2][4] = {{0, 1, 2, 3}, {4, 5, AUX_FX1, AUX_FX2}};
+        const int t = MT[ui.page == P_MIX2][k];
+        const int par = is_fx(t) ? TP_CMIX : TP_LEVEL;
+        set_tp(t, par, tp_turn(t, par, k, e));
+        return;
+    }
     if (slot_pg(ui.page) >= 0 || (ui.page == P_ENGINE && is_fx(trk))) {   /* a slot's knobs: its three, its mix */
         slot_turn(slot_pg(ui.page) >= 0 ? ui.page : fx_pg(trk), k == 3 ? SL_MIX : SL_K1 + k, e);
         return;
