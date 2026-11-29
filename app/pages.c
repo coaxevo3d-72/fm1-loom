@@ -165,6 +165,8 @@ static const struct { uint8_t btn, first, n; } PAGE_BTN[] = {
 #define G_GLO 7                                      /* (PAGE_BTN's GLO) */
 static int page_group(int p)
 {
+    if (p == P_MIX1 || p == P_MIX2)
+        return G_GLO;
     if (p == P_FX1 || p == P_FX2)                    /* (FX I and FX II: GLO's, after Mix) */
         return G_GLO;
     for (uint32_t i = 0; i < NPAGE_BTN; i++)
@@ -7184,8 +7186,6 @@ static void draw_mix_pair(void)
     static const uint8_t MT[2][4] = {{0, 1, 2, 3}, {4, 5, AUX_FX1, AUX_FX2}};
     static const char *const NM[2][4] = {{"T1", "T2", "T3", "T4"}, {"T5", "T6", "FX I", "FX II"}};
     const int pg = ui.page == P_MIX2;
-    const int *unused = 0;
-    (void)unused;
     uint32_t h = hash_u(2166136261u, (uint32_t)ui.page);
     int v[4];
     for (int i = 0; i < 4; i++) {
