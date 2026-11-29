@@ -6,7 +6,7 @@ expect par11.s1x2 127
 expect par12.s1x2 48
 expect epar11.s1x2 127
 tap GLO
-turn SELECT 1
+turn SELECT 3
 wait 40
 expect page FX_I
 tap SEL
