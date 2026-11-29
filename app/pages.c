@@ -862,7 +862,7 @@ static int grp_page(int g, int i)
     if (PAGE_BTN[g].btn == B_GLO) {                  /* Mix, the two effects, the master's, the LFO, Setup, Debug */
         static const uint8_t GLP[12] = {P_MIX, P_MIX1, P_MIX2, P_FX1, P_FX2, P_MASTER, P_MASTER2, P_MFILT,
                                         P_MASTER3, P_GLFO, P_SETUP, P_STATUS};
-        return GLP[i >= 0 && i < 10 ? i : 0];
+        return GLP[i >= 0 && i < 12 ? i : 0];
     }
     if (PAGE_BTN[g].btn == B_ARP) {
         static const uint8_t ARPP[4] = {P_PLAYERS, P_PLAYERS2, P_PLAYERS3, P_WEAVE};
