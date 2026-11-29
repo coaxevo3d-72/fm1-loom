@@ -160,7 +160,7 @@ reboot
 wait 400
 expect modview 0
 tap GLO
-turn SELECT 8
+turn SELECT 10
 expect page Setup
 tap SEL
 row MOD VIEW
