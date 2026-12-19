@@ -16,8 +16,8 @@ bt_audio_buffer = 12           # 12 packets (~105 ms) held back, then sent evenl
 midi_stamp = true              # MIDI in from USB and the jack timed where it lands: played a block later, on time (miditime.h)
 usb_audio_in = true            # the master output recordable over USB (Setup's USB AUDIO: follows the knob, or full)
 usb_audio_first = true         # the audio streaming interface listed first (macOS shows the audio device: felucca-bsp #10)
-usb_audio_out = false
-usb_audio_channels = 10        # the master on 1 and 2, tracks 1..8 on 3..10 (each at its level, before its pan: engine.c TRK_TAP); 44.1 kHz
+usb_audio_out = true           # stereo USB playback mixed into the FM-1 headphone output
+usb_audio_channels = 2         # stereo master capture; release RAM for the USB playback ring
 usb_host = false               # the USB port as a MIDI host (Setup's USB PORT; 0.10 to 0.18): off since 0.19, its 3.8 KB of flash for the engines
 app_end = 0x97000              # the app area to 0x97000 (fm1-base's bigger slot): 16 KB more, what was PLAT_XDATA0, the sample bank's
                                # third window until 0.19 (the bank 200 KB since: dsp/sample.h); the projects, presets and resources stay

@@ -1,0 +1,45 @@
+name: USB monitor experimental build
+on:
+  push:
+    branches: [feature/usb-monitor-v0.40]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    uses: zvenson/fm1-build/.github/workflows/build.yml@v1
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    with:
+      sdk: true
+      tests-block: true
+      build: |
+        set -euo pipefail
+        git submodule update --init --recursive
+        sudo apt-get install -y -qq libfribidi0
+        python3 -c "from PIL import features; assert features.check('raqm')"
+        test "$(git -C "$AC79_SDK" rev-parse HEAD)" = d179b4484759423312073f5fbb232501aa491047
+        TC_VER=23.1.8-1
+        TC_TAR=pi32v2-llvm-$TC_VER-linux-x64.tar.xz
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/$TC_TAR" "https://github.com/jvitkauskas/pi32v2-llvm/releases/download/pi32v2-$TC_VER/$TC_TAR"
+        echo "8d013f7bd8491f7328cb08789554fac22fdd7e6a43b58513aa7281c6c7c9e198  $RUNNER_TEMP/$TC_TAR" | sha256sum -c -
+        mkdir -p "$HOME/.pi32v2-llvm"
+        tar -xJf "$RUNNER_TEMP/$TC_TAR" -C "$HOME/.pi32v2-llvm"
+        ln -sfn "pi32v2-llvm-$TC_VER-linux-x64" "$HOME/.pi32v2-llvm/current"
+        cargo install --locked --git https://github.com/exoticorn/upkr --rev a9e56d9d50d1f64cab7590f2c584a12b173e7715 --root "$RUNNER_TEMP/upkr" upkr
+        export UPKR="$RUNNER_TEMP/upkr/bin/upkr"
+        ./build.sh --release 0.40-usbmon
+        sh base/tests/boot_pack_test.sh "$PWD/app/build"
+        mkdir -p build/usb-monitor
+        cp app/build/loom-0.40-usbmon.fwsc app/build/loom-0.40-usbmon-res.bin build/usb-monitor/
+        cp app/build/loom.bin build/usb-monitor/loom-0.40-usbmon-app.bin
+      test: |
+        set -euo pipefail
+        cp app/build/loom-0.40-usbmon.fwsc app/build/loom.fwsc
+        sh tests/run_tests.sh
+        (cd base && cc -O2 -Ibsp/chip -Ibsp/boards/fm1 tests/uac_mix_test.c -o /tmp/uac_mix_test && /tmp/uac_mix_test)
+      packages: build/usb-monitor/*

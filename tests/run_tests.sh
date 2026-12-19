@@ -125,7 +125,8 @@ else
     echo "  skip export-wasm, export-web (no emcc or node)"
 fi
 # the USB audio input's ten channels as usbtracks.xy recorded them: the tracks in their own, at their level, before their pan
-run usb-channels "$PY" tests/usbtracks_check.py "$B/scenarios/usbtracks"
+run usb-channels "$PY" tests/usbtracks_check.py "$B/scenarios/usbtracks" 2
+run usb-monitor "$PY" tests/usb_monitor_test.py "$B/host/loom_host" "$OUT/usb_monitor"
 # the slice engine's picture with a sample's own slice points (customslice.xy's screenshots): the cuts on the stored points
 run custom-slice-picture "$PY" tests/customslice_check.py "$B/scenarios/customslice"
 # the Slices page: the slice a key selects is the one heard, held keys always end; its picture, and Engine's, as the

@@ -78,6 +78,7 @@ static uint8_t boot_none;                           /* the flash had no project 
 #endif
 void app_init(void)
 {
+    plat_usb_play_gain(2048u);                      /* USB monitor prototype: -6 dB, adjust the source for headroom. */
 #ifndef PLAT_HOST
     plat_loom_init();
     if (plat_cache_ram()->status != PLAT_CR_OK)    /* its test failed: the objects there (app.h LOOM_CR) are not RAM.

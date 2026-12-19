@@ -11,12 +11,12 @@ import wave
 from math import log10, sqrt
 
 
-def channels(path):
+def channels(path, count):
     w = wave.open(path)
-    assert w.getnchannels() == 10 and w.getsampwidth() == 2 and w.getframerate() == 44100, path
+    assert w.getnchannels() == count and w.getsampwidth() == 2 and w.getframerate() == 44100, path
     n = w.getnframes()
-    s = struct.unpack(f"<{n * 10}h", w.readframes(n))
-    return [s[c::10] for c in range(10)]
+    s = struct.unpack(f"<{n * count}h", w.readframes(n))
+    return [s[c::count] for c in range(count)]
 
 
 def rms(x):
@@ -27,13 +27,21 @@ def db(x):
     return 20 * log10(max(rms(x), 1e-9) / 32768)
 
 
-def main(d):
-    both, panned, muted, stereo = (channels(f"{d}/usb_{k}.wav") for k in ("both", "panned", "muted", "stereo"))
+def main(d, count=10):
+    both, panned, muted, stereo = (channels(f"{d}/usb_{k}.wav", count) for k in ("both", "panned", "muted", "stereo"))
     lv = lambda chs: [round(db(c), 1) for c in chs]
     print("usbtracks: dBFS by channel (master L R, T1..T8)")
     for name, chs in (("both", both), ("panned", panned), ("muted", muted), ("stereo", stereo)):
         print(f"  {name:7s}", lv(chs))
     fails = []
+    if count == 2:
+        # The stereo-monitor build deliberately has no individual stem channels.
+        assert all(db(chs[0]) > -55 for chs in (both, panned, muted, stereo)), "master should sound"
+        assert db(both[1]) > -55, "right channel should sound"
+        assert db(panned[1]) < db(both[1]) - 1.0, "panning should affect the master"
+        assert db(muted[0]) < db(both[0]) - 1.0, "muting T1 should reduce master level"
+        print("stereo master capture passed")
+        return 0
     if not (db(both[2]) > -40 and db(both[3]) > -40):
         fails.append("T1 and T2 should sound")
     if any(rms(c) for c in both[4:]):
@@ -56,4 +64,4 @@ def main(d):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 10))
